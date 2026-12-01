@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa do Claude</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: um guia de bolso, simples e direto, para quem está começando
+   IDEA a bula / caixa de remédio: cada funcionalidade é um bloco com "para que serve", "como pensar" e "exemplo"
+   PICTURE um mapa no topo: Claude no centro, ligado a quatro blocos coloridos com todas as peças; clicar leva à explicação
+   COLOUR branco, esmeralda #00a86b, rosa claro #ffd6e0, preto; noite #04140d
+   TYPE Schibsted Grotesk 800 para títulos + Schibsted Grotesk para texto
+   LAYOUT laptop: título em cima, mapa 3x3 com Claude no meio; celular: título, Claude, quatro blocos empilhados */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eef6f1);--soft:light-dark(#4a4f4c,#a9bdb2);--line:light-dark(#d9ddd9,#1f3a2c);--em:#00a86b;--emk:light-dark(#00865a,#3fd49a);--pk:light-dark(#ffd6e0,#4a2430);--pkk:light-dark(#b0204a,#ff9fb7);--card:light-dark(#ffffff,#0a1f15);--tint:light-dark(#e6f6ef,#0c2a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:21px}
+p{margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:28px}
+.top p{font-size:17px;color:var(--soft);max-width:60ch}
+.map{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"a . b" ". c ." "d . e";gap:18px}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.blk{position:relative;z-index:1;border-radius:6px;padding:18px 18px 16px}
+.blk h3{font-size:19px;margin-bottom:4px}
+.blk p{font-size:14px;margin-bottom:12px;opacity:.9}
+.g1{grid-area:a;background:var(--em);color:#fff}
+.g2{grid-area:b;background:var(--pk);color:light-dark(#3a0d1a,#ffe9ef)}
+.g3{grid-area:d;background:var(--ink);color:var(--bg)}
+.g4{grid-area:e;background:var(--tint);color:var(--ink);border:2px solid var(--em)}
+.core{grid-area:c;z-index:1;align-self:center;justify-self:center;width:min(100%,250px);aspect-ratio:1;border-radius:50%;background:var(--bg);border:3px solid var(--ink);display:grid;place-content:center;text-align:center;padding:18px}
+.core b{font-size:clamp(30px,4vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1}
+.core span{font-size:14px;color:var(--soft);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:600 14px/1 inherit;font-family:inherit;min-height:36px;padding:0 12px;border-radius:99px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.chips button:hover,.chips button:focus-visible{background:color-mix(in srgb,currentColor 16%,transparent);outline:none}
+.chips button:focus-visible{box-shadow:0 0 0 3px var(--emk)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-block:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px max(5vw,16px)}
+.bar input{font:16px inherit;font-family:inherit;flex:1 1 220px;min-height:44px;padding:0 14px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.bar input:focus{outline:none;border-color:var(--em);box-shadow:0 0 0 3px color-mix(in srgb,var(--em) 30%,transparent)}
+.nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:8px 0;border-bottom:2px solid transparent}
+.nav a:hover{border-color:var(--em)}
+.sec{margin-top:36px}
+.sec>header{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:16px;padding-bottom:10px;border-bottom:3px solid var(--ink)}
+.sec>header p{color:var(--soft)}
+.dot{width:16px;height:16px;border-radius:3px;flex:none;align-self:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:18px 18px 16px;display:grid;gap:10px;align-content:start;transition:border-color .3s,box-shadow .3s}
+.card.hl{border-color:var(--em);box-shadow:0 0 0 4px color-mix(in srgb,var(--em) 25%,transparent)}
+.card .one{font-size:17px;font-weight:600}
+.card dl{margin:0;display:grid;gap:8px}
+.card dt{font-size:13px;font-weight:600;color:var(--soft)}
+.card dd{margin:0;font-size:15px}
+.card .ana dd{background:var(--pk);color:light-dark(#3a0d1a,#ffe9ef);padding:8px 10px;border-radius:4px}
+.empty{display:none;padding:24px;border:1.5px dashed var(--line);border-radius:6px;color:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600;border-bottom:2px solid var(--ink)}
+td:last-child{font-weight:600;color:var(--emk);white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px}
+.flow{display:grid;gap:0;counter-reset:s}
+.flow div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.flow b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--em);color:#fff;font-weight:800}
+.flow strong{display:block}
+.foot{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "a" "b" "d" "e"}.core{width:200px}.map svg{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-size:12px;color:var(--soft);font-weight:400}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <h1>O Claude em peças: para que serve cada coisa</h1>
+    <p>Conectores, GitHub, skills, repositório, API… Cada nome abaixo é uma peça. O Claude é o cérebro no meio; as peças dão a ele acesso, memória, habilidades e mãos. Clique numa peça para ler a explicação.</p>
+  </div>
+  <div class="map" id="map">
+    <svg id="links" aria-hidden="true"></svg>
+    <div class="core" id="core"><b>Claude</b><span>o cérebro: entende, escreve, raciocina</span></div>
+  </div>
+</div></section>
+
+<div class="bar"><div class="wrap">
+  <input id="q" type="search" placeholder="Procurar: ex. GitHub, API, skill…" aria-label="Procurar uma funcionalidade">
+  <nav class="nav" id="nav"></nav>
+</div></div>
+
+<main class="band" style="padding-top:8px"><div class="wrap">
+  <div id="secs"></div>
+  <p class="empty" id="empty">Nada encontrado. Tente outra palavra, como “conector” ou “código”.</p>
+
+  <section class="sec" id="quando">
+    <header><span class="dot" style="background:var(--ink)"></span><h2>Qual peça eu uso quando…</h2></header>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Eu quero…</th><th>Como funciona</th><th>Use</th></tr></thead>
+      <tbody id="when"></tbody>
+    </table></div>
+  </section>
+
+  <section class="sec two" id="juntos">
+    <div>
+      <header style="display:block;border:0;padding:0;margin-bottom:14px"><h2>Como as peças trabalham juntas</h2></header>
+      <p style="color:var(--soft);margin-bottom:8px">Exemplo real: pedir uma mudança num site que está no GitHub.</p>
+      <div class="flow" id="flow"></div>
+    </div>
+    <div>
+      <header style="display:block;border:0;padding:0;margin-bottom:14px"><h2>Mini-dicionário do GitHub</h2></header>
+      <div class="flow" id="git"></div>
+    </div>
+  </section>
+</div></main>
+
+<footer class="band foot"><div class="wrap">Guia simplificado das funcionalidades do Claude e do Claude Code, dezembro de 2026. Nomes e telas podem mudar com o tempo.</div></footer>
+
+<script>
+{
+const G=[
+ {id:"cerebro",cls:"g1",color:"var(--em)",name:"O cérebro",sub:"Quem pensa e quanto custa",items:[
+  {k:"Claude (o modelo)",one:"A inteligência artificial que lê, escreve, analisa e raciocina.",ana:"É o cérebro. Todo o resto são ferramentas que esse cérebro usa.",ex:"Você pergunta “resuma este contrato” e ele entrega o resumo."},
+  {k:"Modelos (Opus, Sonnet, Haiku)",one:"Versões do Claude com equilíbrios diferentes entre inteligência, velocidade e preço.",ana:"Como escolher entre um especialista sênior (Opus), um profissional ágil (Sonnet) e um estagiário rapidíssimo (Haiku).",ex:"Opus para um parecer complexo; Haiku para classificar mil e-mails."},
+  {k:"Tokens",one:"A unidade de medida do texto. O uso da API é cobrado por tokens lidos e escritos.",ana:"Como o taxímetro: conta pedaços de palavras em vez de quilômetros.",ex:"Uma página de texto tem por volta de 500 a 700 tokens."},
+  {k:"Chat (claude.ai e app)",one:"O jeito mais simples de usar: você conversa e o Claude responde.",ana:"Uma conversa com um assistente muito bem informado.",ex:"Pedir um e-mail, tirar uma dúvida, revisar um texto."}]},
+ {id:"ligacoes",cls:"g2",color:"var(--pk)",name:"Ligações com o mundo",sub:"Como o Claude acessa outros sistemas",items:[
+  {k:"API",one:"Uma porta para um programa conversar com outro programa, sem tela, por código.",ana:"O garçom de um restaurante: você não entra na cozinha; faz o pedido ao garçom e ele traz o prato.",ex:"Um site de atendimento usa a API do Claude para responder clientes automaticamente."},
+  {k:"Conectores",one:"Ligam o Claude aos seus aplicativos para ele ler e agir neles.",ana:"Tomadas: você pluga o Gmail, o Drive ou o Slack e o Claude passa a enxergá-los.",ex:"“Veja meus e-mails de hoje e liste o que precisa de resposta.”"},
+  {k:"MCP",one:"O padrão técnico por trás dos conectores (Model Context Protocol).",ana:"O formato USB-C das IAs: qualquer ferramenta que siga o padrão encaixa no Claude.",ex:"Uma empresa cria um servidor MCP para o Claude consultar o sistema interno dela."},
+  {k:"GitHub",one:"Site onde se guarda código, com todo o histórico de mudanças e trabalho em equipe.",ana:"Um Google Drive para código, que lembra cada versão de cada arquivo e quem mudou o quê.",ex:"Este projeto, hyperframes, está guardado no GitHub."},
+  {k:"Pesquisa na web",one:"Permite ao Claude buscar informação atual na internet e citar as fontes.",ana:"Mandar alguém à biblioteca e voltar com as páginas marcadas.",ex:"“Qual é a jurisprudência mais recente sobre o tema X?”"}]},
+ {id:"lugares",cls:"g3",color:"var(--ink)",name:"Onde fica o trabalho",sub:"Pastas, arquivos e memória",items:[
+  {k:"Repositório",one:"A pasta de um projeto no GitHub: todos os arquivos mais o histórico completo.",ana:"Um fichário de processo: cada folha, e também cada rascunho anterior dela.",ex:"O repositório “maurotoledopiza/hyperframes” é a pasta deste projeto."},
+  {k:"Projetos (claude.ai)",one:"Um espaço com arquivos e instruções fixas que valem para todas as conversas dele.",ana:"Uma pasta de cliente: tudo que o Claude precisa saber já está lá dentro.",ex:"Projeto “Cliente ABC” com contratos e o estilo de escrita do escritório."},
+  {k:"Memória",one:"Anotações que o Claude guarda para lembrar de você entre conversas.",ana:"Um caderninho de recados que ele relê antes de começar.",ex:"Lembrar que você prefere respostas curtas e em português."},
+  {k:"Artefatos",one:"Páginas, documentos, apps e painéis que o Claude cria e você abre e compartilha por link.",ana:"Um entregável pronto, em vez de só texto na conversa.",ex:"Esta página que você está lendo é um artefato."}]},
+ {id:"habilidades",cls:"g4",color:"var(--tint)",name:"Habilidades e automação",sub:"O que ensina e o que executa",items:[
+  {k:"Skills",one:"Manuais com instruções e arquivos que ensinam o Claude a fazer uma tarefa do seu jeito.",ana:"Um procedimento-padrão do escritório: “aqui fazemos contratos assim”.",ex:"Suas skills de contratos e de escrita jurídica; skills de PDF, Word e PowerPoint."},
+  {k:"Plugins",one:"Pacotes que juntam skills, conectores e comandos para instalar de uma vez.",ana:"Um kit completo, como uma caixa de ferramentas já montada.",ex:"Um plugin “jurídico” com skills de peças e conector de pesquisa."},
+  {k:"Claude Code",one:"O Claude programador: lê, edita e executa código, no seu computador ou na nuvem.",ana:"Um desenvolvedor que senta no seu computador e mexe nos arquivos de verdade.",ex:"“Corrija este erro no site e salve no GitHub.”"},
+  {k:"Agentes",one:"O Claude dividindo um trabalho grande em partes e delegando a ajudantes.",ana:"Um sócio que distribui tarefas para a equipe e junta o resultado.",ex:"Pesquisa profunda: vários ajudantes leem fontes diferentes ao mesmo tempo."},
+  {k:"Tarefas agendadas",one:"Fazer o Claude executar algo sozinho, num horário ou com repetição.",ana:"Um despertador que, em vez de tocar, faz o trabalho.",ex:"Todo dia às 8h, resumir as notícias do setor."},
+  {k:"Navegador e computador",one:"O Claude usando o navegador ou apps do seu computador: clica, digita, preenche.",ana:"Emprestar o mouse e o teclado para um assistente.",ex:"Preencher um formulário num site seguindo seus dados."}]}
+];
+const W=[
+ ["Que o Claude leia meu e-mail, agenda ou Drive","Plugo o app e ele passa a enxergar o conteúdo","Conector"],
+ ["Que ele faça sempre do mesmo jeito (ex. contratos)","Escrevo uma vez o passo a passo e ele segue","Skill"],
+ ["Colocar o Claude dentro do meu sistema ou site","Meu programa manda pedidos e recebe respostas","API"],
+ ["Mexer em código e guardar as versões","Ele edita os arquivos e salva no histórico","Claude Code + GitHub"],
+ ["Reunir arquivos de um cliente num lugar só","Tudo fica disponível em todas as conversas","Projeto"],
+ ["Que ele lembre minhas preferências","Ele anota e relê na próxima conversa","Memória"],
+ ["Receber uma página ou painel para compartilhar","Ele cria e eu recebo um link","Artefato"],
+ ["Que algo rode sozinho toda semana","Defino o horário e a tarefa","Tarefa agendada"],
+ ["Informação atual da internet","Ele busca, lê e cita as fontes","Pesquisa na web"]
+];
+const F=[["Você pede","“Troque a cor do botão do site.” (no chat ou no Claude Code)"],["Repositório","O Claude abre a pasta do projeto, que veio do GitHub."],["Skill","Se houver uma skill do projeto, ele segue as regras dela."],["Edição","Ele altera o arquivo, testa e mostra o resultado."],["GitHub","Salva a mudança (commit) num ramo próprio e, se você pedir, abre um pull request."]];
+const T=[["Commit","Um “salvar” com descrição: um ponto na história do projeto ao qual dá para voltar."],["Branch (ramo)","Uma cópia paralela para trabalhar sem mexer na versão principal."],["Pull request","Um pedido para revisar e juntar um ramo à versão principal."],["Clone","Baixar uma cópia do repositório para trabalhar nela."],["Push","Enviar seus commits do computador para o GitHub."]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const map=document.getElementById("map");
+map.insertAdjacentHTML("beforeend",G.map(g=>`<div class="blk ${g.cls}" data-g="${g.id}"><h3>${esc(g.name)}</h3><p>${esc(g.sub)}</p><div class="chips">${g.items.map(i=>`<button type="button" data-to="${slug(i.k)}">${esc(i.k.replace(/ \(.*\)/,""))}</button>`).join("")}</div></div>`).join(""));
+document.getElementById("nav").innerHTML=G.map(g=>`<a href="#${g.id}">${esc(g.name)}</a>`).join("")+`<a href="#quando">Qual usar</a><a href="#juntos">Na prática</a>`;
+document.getElementById("secs").innerHTML=G.map(g=>`<section class="sec" id="${g.id}"><header><span class="dot" style="background:${g.color};${g.id==="habilidades"?"border:2px solid var(--em)":""}"></span><h2>${esc(g.name)}</h2><p>${esc(g.sub)}</p></header><div class="cards">${g.items.map(i=>`<article class="card" id="${slug(i.k)}"><h3>${esc(i.k)}</h3><p class="one">${esc(i.one)}</p><dl><div class="ana"><dt>Pense assim</dt><dd>${esc(i.ana)}</dd></div><div><dt>Exemplo</dt><dd>${esc(i.ex)}</dd></div></dl></article>`).join("")}</div></section>`).join("");
+document.getElementById("when").innerHTML=W.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+const step=a=>a.map((r,n)=>`<div><b>${n+1}</b><span><strong>${esc(r[0])}</strong>${esc(r[1])}</span></div>`).join("");
+document.getElementById("flow").innerHTML=step(F);
+document.getElementById("git").innerHTML=step(T);
+document.querySelectorAll(".stack td").forEach(c=>{c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent});
+map.addEventListener("click",e=>{const b=e.target.closest("button[data-to]");if(!b)return;const q=document.getElementById("q");if(q.value){q.value="";filter("")}const c=document.getElementById(b.dataset.to);if(!c)return;c.scrollIntoView({block:"center"});c.classList.add("hl");setTimeout(()=>c.classList.remove("hl"),2200)});
+const filter=v=>{const t=slug(v);let any=0;document.querySelectorAll(".sec[id] .card").forEach(c=>{const ok=!t||slug(c.textContent).includes(t);c.style.display=ok?"":"none";any+=ok});document.querySelectorAll("#secs .sec").forEach(s=>{s.style.display=s.querySelector('.card:not([style*="none"])')?"":"none"});document.getElementById("empty").style.display=any?"none":"block"};
+document.getElementById("q").addEventListener("input",e=>filter(e.target.value));
+const svg=document.getElementById("links"),core=document.getElementById("core");
+const draw=()=>{const m=map.getBoundingClientRect(),c=core.getBoundingClientRect(),cx=c.left+c.width/2-m.left,cy=c.top+c.height/2-m.top;svg.innerHTML=[...map.querySelectorAll(".blk")].map(b=>{const r=b.getBoundingClientRect(),x=r.left+r.width/2-m.left,y=r.top+r.height/2-m.top;return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>`}).join("")};
+const ro=new ResizeObserver(draw);ro.observe(map);
+}
+</script>
+</body>
+</html>
